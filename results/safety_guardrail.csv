@@ -1,0 +1,5 @@
+Policy,Episodes,Total reward,Reward std,Order fulfilment %,Stockout rate % (depot-days),Stockout events / episode,Rejected-load incidents / episode,Rejected load volume / episode (kL),Outbound freight cost / episode,Late replenishments / episode,Trips / episode
+PPO + cap interlock ON (seed 0),100,56.310690617558194,17.61529665092369,98.22288798973653,3.6333333333333333,2.51,0.0,0.0,24.79236,2.5,20.95
+"PPO penalty-only, interlock OFF (seed 1)",100,66.2175823409028,15.481749334177824,99.10720815711043,1.7666666666666666,1.34,0.35,1.4390613794920912,23.361679999999996,1.32,19.18
+"Diagnostic: interlock-trained PPO, interlock removed",100,-187.36666896419737,57.55529150701517,99.95006140889237,0.16666666666666669,0.14,16.59,330.16546721009547,24.63268,0.13,21.43
+"Baseline (tuned 0.90), interlock OFF",100,46.61466772823964,25.216010663482358,97.08121116970727,4.855555555555555,3.15,0.0,0.0,24.67948,3.11,20.21

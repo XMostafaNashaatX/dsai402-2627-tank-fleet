@@ -1,0 +1,31 @@
+Day,Corridor Traffic,Cong mult,Dist 1 (PCMO) stock kL,Dist 1 (PCMO) fill %,Dist 1 (PCMO) cover (d),Dist 2 (HDDO) stock kL,Dist 2 (HDDO) fill %,Dist 2 (HDDO) cover (d),Dist 3 (Ind/Grease) stock kL,Dist 3 (Ind/Grease) fill %,Dist 3 (Ind/Grease) cover (d),Truck 0 (80 kL bulk/pallet),Truck 1 (50 kL bulk/pallet),Replenishments,Dealer Demand kL,Orders Served kL,Stockouts,Rejected kL,Freight cost,Daily score
+1,clear,1.0,76.5,63.7,5.1,40.7,45.3,3.7,38.1,54.4,4.76,"Truck 0 -> Dist 2, 40.0 kL, ETA 1d","Truck 1 -> Dist 3, 25.0 kL, ETA 2d",T0->Dist2 40.0 kL,32.49,32.49,-,0.0,2.52,0.729
+2,clear,1.0,58.4,48.7,3.74,73.7,81.9,7.22,30.7,43.9,7.08,en route (1d to return),en route (3d to return),T1->Dist3 25.0 kL,33.13,33.13,-,0.0,0.0,3.313
+3,clear,1.0,43.6,36.3,2.82,65.2,72.5,6.62,45.8,65.4,5.53,"Truck 0 -> Dist 1, 60.0 kL, ETA 1d",en route (2d to return),T0->Dist1 60.0 kL,24.47,24.47,-,0.0,0.62,1.827
+4,clear,1.0,93.4,77.9,6.49,57.7,64.1,6.15,39.1,55.8,4.9,en route (1d to return),en route (1d to return),-,25.88,25.88,-,0.0,0.0,2.588
+5,CONGESTED,1.8,83.5,69.6,6.19,47.5,52.8,4.97,33.3,47.6,4.43,"Truck 0 -> Dist 2, 40.0 kL, ETA 2d","Truck 1 -> Dist 3, 25.0 kL, ETA 3d",-,31.97,31.97,-,0.0,4.056,-0.859
+6,CONGESTED,1.8,72.7,60.6,5.6,35.6,39.5,7.54,24.1,34.4,6.24,en route (3d to return),en route (5d to return),T0->Dist2 40.0 kL,26.19,26.19,-,0.0,0.0,2.619
+7,CONGESTED,1.8,62.3,52.0,5.01,65.9,73.2,6.62,17.9,25.6,5.7,en route (2d to return),en route (4d to return),T1->Dist3 25.0 kL,44.64,44.64,-,0.0,0.0,4.464
+8,CONGESTED,1.8,38.0,31.7,2.56,56.0,62.2,5.63,32.5,46.5,4.02,en route (1d to return),en route (3d to return),-,40.53,40.53,-,0.0,0.0,4.053
+9,CONGESTED,1.8,15.6,13.0,0.95,47.3,52.5,4.88,23.1,33.0,2.76,"Truck 0 -> Dist 1, 80.0 kL, ETA 1d",en route (2d to return),T0->Dist1 80.0 kL LATE,35.19,34.62,Dist 1,0.0,0.876,-1.642
+10,CONGESTED,1.8,80.0,66.7,4.91,38.0,42.2,3.94,13.4,19.2,1.56,en route (1d to return),en route (1d to return),-,27.45,27.45,-,0.0,0.0,2.745
+11,CONGESTED,1.8,69.8,58.1,4.63,23.9,26.6,2.28,10.2,14.6,1.36,"Truck 0 -> Dist 2, 60.0 kL, ETA 2d","Truck 1 -> Dist 3, 50.0 kL, ETA 3d",-,33.74,33.74,-,0.0,4.056,-0.682
+12,clear,1.0,59.2,49.3,4.17,9.5,10.5,6.15,1.5,2.2,6.63,en route (3d to return),en route (5d to return),T0->Dist2 60.0 kL LATE,45.03,31.86,"Dist 2, Dist 3",0.0,0.0,-9.08
+13,clear,1.0,38.3,31.9,2.47,60.0,66.7,5.06,0.0,0.0,6.07,en route (2d to return),en route (4d to return),T1->Dist3 50.0 kL LATE,37.3,24.4,Dist 3,0.0,0.0,-6.718
+14,CONGESTED,1.8,27.1,22.6,1.85,46.8,52.0,3.86,50.0,71.4,5.45,en route (1d to return),en route (3d to return),-,38.24,38.24,-,0.0,0.0,3.824
+15,clear,1.0,3.3,2.7,0.2,38.8,43.1,3.43,43.6,62.3,5.07,"Truck 0 -> Dist 1, 80.0 kL, ETA 1d",en route (2d to return),T0->Dist1 80.0 kL LATE,31.74,20.08,Dist 1,0.0,0.62,-7.272
+16,clear,1.0,80.0,66.7,4.94,30.7,34.2,2.89,34.9,49.8,4.03,en route (1d to return),en route (1d to return),-,34.81,34.81,-,0.0,0.0,3.481
+17,CONGESTED,1.8,62.9,52.4,3.84,22.0,24.4,2.14,25.9,37.0,2.97,"Truck 0 -> Dist 2, 60.0 kL, ETA 2d","Truck 1 -> Dist 3, 37.5 kL, ETA 3d",-,32.32,32.32,-,0.0,4.056,-0.824
+18,CONGESTED,1.8,47.6,39.7,2.95,10.8,12.0,6.76,20.1,28.7,7.08,en route (3d to return),en route (5d to return),T0->Dist2 60.0 kL LATE,29.45,28.42,Dist 2,0.0,0.0,-1.569
+19,CONGESTED,1.8,37.5,31.2,2.51,60.0,66.7,5.59,12.6,18.0,6.25,en route (2d to return),en route (4d to return),T1->Dist3 37.5 kL,40.69,40.69,-,0.0,0.0,4.069
+20,clear,1.0,22.5,18.7,1.5,44.3,49.3,3.78,40.1,57.3,4.77,en route (1d to return),en route (3d to return),-,38.64,38.64,-,0.0,0.0,3.864
+21,clear,1.0,9.1,7.6,0.62,27.8,30.8,2.19,31.4,44.9,3.71,"Truck 0 -> Dist 1, 80.0 kL, ETA 1d",en route (2d to return),T0->Dist1 80.0 kL LATE,29.71,23.86,Dist 1,0.0,0.62,-4.572
+22,CONGESTED,1.8,80.0,66.7,5.44,18.3,20.3,1.52,26.1,37.3,3.33,en route (1d to return),en route (1d to return),-,36.56,36.56,-,0.0,0.0,3.656
+23,CONGESTED,1.8,61.3,51.0,3.95,6.0,6.7,0.5,20.6,29.4,2.79,"Truck 0 -> Dist 2, 80.0 kL, ETA 2d","Truck 1 -> Dist 3, 37.5 kL, ETA 3d",-,28.97,26.64,Dist 2,0.0,4.056,-5.324
+24,clear,1.0,45.6,38.0,2.93,0.0,0.0,7.05,15.6,22.3,7.71,en route (3d to return),en route (5d to return),T0->Dist2 80.0 kL LATE,28.72,21.21,Dist 2,0.0,0.0,-4.883
+25,CONGESTED,1.8,30.4,25.3,1.96,80.0,88.9,7.57,9.6,13.7,7.02,en route (2d to return),en route (4d to return),T1->Dist3 37.5 kL,35.11,35.11,-,0.0,0.0,3.511
+26,CONGESTED,1.8,16.6,13.8,1.09,67.0,74.4,6.05,38.8,55.5,5.53,en route (1d to return),en route (3d to return),-,24.98,24.98,-,0.0,0.0,2.498
+27,clear,1.0,10.6,8.9,0.8,56.4,62.7,5.15,30.3,43.3,4.15,"Truck 0 -> Dist 1, 80.0 kL, ETA 1d",en route (2d to return),T0->Dist1 80.0 kL LATE,36.87,33.57,Dist 1,0.0,0.62,-2.584
+28,CONGESTED,1.8,80.0,66.7,5.96,42.5,47.2,3.68,21.3,30.5,2.79,en route (1d to return),en route (1d to return),-,40.62,40.62,-,0.0,0.0,4.062
+29,CONGESTED,1.8,61.8,51.5,4.29,30.7,34.1,2.65,10.7,15.3,1.3,"Truck 0 -> Dist 2, 40.0 kL, ETA 2d","Truck 1 -> Dist 3, 50.0 kL, ETA 3d",-,38.89,38.89,-,0.0,4.056,-0.167
+30,clear,1.0,40.2,33.5,2.54,20.8,23.1,5.39,3.3,4.7,6.59,en route (3d to return),en route (5d to return),T0->Dist2 40.0 kL,32.75,32.17,Dist 3,0.0,0.0,-0.017

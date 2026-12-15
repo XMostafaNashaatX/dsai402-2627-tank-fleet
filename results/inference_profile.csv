@@ -1,0 +1,2 @@
+model_file,model_size_kb,parameters,param_memory_kb,load_time_ms,latency_ms_mean,latency_ms_p50,latency_ms_p95,latency_ms_p99,decisions_per_sec,episode_ms_mean,episode_ms_max,episode_peak_alloc_kb,torch_threads,device
+ppo_masked_seed0.zip,496.8046875,39569,154.56640625,8.293499995488673,0.2247454497628496,0.18460000137565657,0.4123099963180721,0.6105770057183689,4449.478292242159,10.762135000550188,13.612900002044626,25.1015625,1,cpu

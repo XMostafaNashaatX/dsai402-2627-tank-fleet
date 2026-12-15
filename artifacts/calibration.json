@@ -1,0 +1,165 @@
+{
+  "best_thr": 0.9,
+  "default_thr": 0.5,
+  "threshold_table": [
+    {
+      "thr": 0.3,
+      "mean_reward": 31.12086241607017,
+      "std_reward": 26.854127946500622,
+      "fulfilment_pct": 95.34645866436728,
+      "stockout_events": 5.62
+    },
+    {
+      "thr": 0.4,
+      "mean_reward": 45.69179239643036,
+      "std_reward": 27.398585324518134,
+      "fulfilment_pct": 96.91321590656608,
+      "stockout_events": 3.88
+    },
+    {
+      "thr": 0.5,
+      "mean_reward": 47.71724659800254,
+      "std_reward": 25.762640622391828,
+      "fulfilment_pct": 97.3537212167326,
+      "stockout_events": 3.42
+    },
+    {
+      "thr": 0.6,
+      "mean_reward": 45.194996514364426,
+      "std_reward": 24.790179472383134,
+      "fulfilment_pct": 97.13644681401279,
+      "stockout_events": 3.38
+    },
+    {
+      "thr": 0.7,
+      "mean_reward": 49.896648917734275,
+      "std_reward": 26.508415844237327,
+      "fulfilment_pct": 97.62243157810288,
+      "stockout_events": 2.86
+    },
+    {
+      "thr": 0.8,
+      "mean_reward": 51.767834008349666,
+      "std_reward": 21.041065378616995,
+      "fulfilment_pct": 97.77370914635304,
+      "stockout_events": 2.66
+    },
+    {
+      "thr": 0.9,
+      "mean_reward": 52.529650678448455,
+      "std_reward": 20.68276865370928,
+      "fulfilment_pct": 97.84925528207285,
+      "stockout_events": 2.6
+    }
+  ],
+  "demo_model_seed": 0,
+  "checkpoint_table_masked": [
+    {
+      "train_seed": 0,
+      "mean_reward": 61.15644026759508,
+      "std_reward": 13.504128844228083,
+      "fulfilment_pct": 98.80933852984262
+    },
+    {
+      "train_seed": 1,
+      "mean_reward": 59.329235503719175,
+      "std_reward": 17.937945426131698,
+      "fulfilment_pct": 98.59329235273583
+    },
+    {
+      "train_seed": 2,
+      "mean_reward": 58.41851361616249,
+      "std_reward": 17.521842318305204,
+      "fulfilment_pct": 98.57458637943174
+    }
+  ],
+  "train_seeds": [
+    0,
+    1,
+    2
+  ],
+  "tune_seeds": [
+    20000,
+    20049
+  ],
+  "timesteps_per_seed": 150000,
+  "runs": [
+    {
+      "seed": 0,
+      "variant": "masked",
+      "timesteps": 150000,
+      "wall_s": 58.99,
+      "model": "ppo_masked_seed0.zip",
+      "vecnormalize": "vecnorm_masked_seed0.pkl"
+    },
+    {
+      "seed": 1,
+      "variant": "masked",
+      "timesteps": 150000,
+      "wall_s": 60.26,
+      "model": "ppo_masked_seed1.zip",
+      "vecnormalize": "vecnorm_masked_seed1.pkl"
+    },
+    {
+      "seed": 2,
+      "variant": "masked",
+      "timesteps": 150000,
+      "wall_s": 63.06,
+      "model": "ppo_masked_seed2.zip",
+      "vecnormalize": "vecnorm_masked_seed2.pkl"
+    },
+    {
+      "seed": 0,
+      "variant": "unmasked",
+      "timesteps": 150000,
+      "wall_s": 60.09,
+      "model": "ppo_unmasked_seed0.zip",
+      "vecnormalize": "vecnorm_unmasked_seed0.pkl"
+    },
+    {
+      "seed": 1,
+      "variant": "unmasked",
+      "timesteps": 150000,
+      "wall_s": 56.36,
+      "model": "ppo_unmasked_seed1.zip",
+      "vecnormalize": "vecnorm_unmasked_seed1.pkl"
+    },
+    {
+      "seed": 2,
+      "variant": "unmasked",
+      "timesteps": 150000,
+      "wall_s": 53.36,
+      "model": "ppo_unmasked_seed2.zip",
+      "vecnormalize": "vecnorm_unmasked_seed2.pkl"
+    }
+  ],
+  "unmasked_model_seed": 1,
+  "checkpoint_table_unmasked": [
+    {
+      "train_seed": 0,
+      "mean_reward": 64.68178650771053,
+      "std_reward": 16.717161222374123,
+      "fulfilment_pct": 99.33133665176844
+    },
+    {
+      "train_seed": 1,
+      "mean_reward": 68.99801645969471,
+      "std_reward": 11.081041078797398,
+      "fulfilment_pct": 99.38441374797887
+    },
+    {
+      "train_seed": 2,
+      "mean_reward": 66.49107241468084,
+      "std_reward": 12.406317979796126,
+      "fulfilment_pct": 99.31190370793591
+    }
+  ],
+  "environment": {
+    "python": "3.10.6",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "gymnasium": "1.0.0",
+    "stable_baselines3": "2.4.1"
+  },
+  "total_training_wall_s": 360.9
+}

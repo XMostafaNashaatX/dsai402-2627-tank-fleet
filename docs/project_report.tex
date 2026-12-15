@@ -1,0 +1,325 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+
+\definecolor{primary}{HTML}{1B4965}
+\definecolor{accent}{HTML}{2A9D8F}
+\definecolor{warn}{HTML}{E76F51}
+\definecolor{muted}{HTML}{5C6B73}
+\definecolor{lightbg}{HTML}{F4F7F9}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=accent,
+  citecolor=primary,
+  pdftitle={DSAI 402 Project Report: Egyptian Lubricants and Industrial Greases Outbound Distribution via Reinforcement Learning},
+  pdfauthor={DSAI 402 Engineer Track Team}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{DSAI 402 — Reinforcement Learning (Engineer Track)}}
+\rhead{\small\textcolor{muted}{Lubricants \& Industrial Greases Outbound Dispatch}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\large\scshape\textcolor{muted}{DSAI 402 — Reinforcement Learning (Engineer Track) Capstone Submission}\par}
+  \vspace{0.8cm}
+  \rule{\textwidth}{1.5pt}\\[0.5cm]
+  {\huge\bfseries\textcolor{primary}{Egyptian Lubricants \& Industrial Greases Outbound Distribution Using Safety-Interlocked PPO}\par}
+  \vspace{0.4cm}
+  \rule{\textwidth}{1.5pt}\\[1.0cm]
+
+  {\large\itshape A Deterministic, Reproducible, Containerized Reinforcement Learning Dispatch System with Distributor Warehouse Receiving-Cap Interlocks\par}
+  \vspace{1.4cm}
+
+  \begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=4pt, draw=primary, fill=lightbg, thick, minimum width=3.2cm, minimum height=1.0cm, align=center, font=\small\bfseries},
+    arr/.style={-{Stealth[length=6pt]}, thick, primary}
+  ]
+    \node[box] (obs) {16-D State\\{\scriptsize Fill, EMA, Inbound,}\\{\scriptsize Cover, Busy, Traffic, $t$}};
+    \node[box, right=0.8cm of obs, fill=accent!12, draw=accent] (ppo) {PPO Actor-Critic\\{\scriptsize 128--128 Tanh MLP}\\{\scriptsize 39,569 params (CPU)}};
+    \node[box, right=0.8cm of ppo, fill=warn!12, draw=warn] (mask) {Receiving-Cap Interlock\\{\scriptsize $\text{room} = C - L - I$}\\{\scriptsize 0.00 kL Rejected}};
+    \node[box, right=0.8cm of mask] (env) {\texttt{TankFleetEnv}\\{\scriptsize 3 Distributor Hubs, 2 Trucks}\\{\scriptsize 30-Day Horizon}};
+    \draw[arr] (obs) -- (ppo);
+    \draw[arr] (ppo) -- (mask);
+    \draw[arr] (mask) -- (env);
+    \draw[arr] (env.south) -- ++(0,-0.55) -| (obs.south);
+  \end{tikzpicture}
+
+  \vspace{1.5cm}
+
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Course / Track} & DSAI 402 — Reinforcement Learning (Engineer Track) \\
+    \textbf{Domain Mentor} & Amr Shalaby, Co-Founder of Rihnoil Egypt \\
+    \textbf{Runtime Artifact} & CPU-only Docker Container (\texttt{xmnashaatx/dsai402-2627-tank-fleet:final}, 1.51\,GB) \\
+    \textbf{Demo Runtime (CPU)} & 19.5\,s inside Linux container (22.2\,s wall) / 25.3\,s local Windows \texttt{.venv} \\
+    \textbf{Reproducibility Hash} & \texttt{02c0166361ab0d95} (bit-exact across Windows \& Linux Docker) \\
+    \textbf{Primary Benchmark} & +20.8\% reward, +1.14\,pp fulfilment, 0.00\,kL rejected vs.\ calibrated 90\% rule \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\small Generated directly from verified end-to-end training and evaluation runs (\texttt{train.py}, \texttt{demo.py}, \texttt{docker run}).\\
+  All metrics, tables, and figures reflect real execution outputs with zero synthetic placeholders.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% 1. EXECUTIVE SUMMARY & PROBLEM STATEMENT
+% ==============================================================================
+\section{Executive Summary \& Operational Problem Statement}
+
+Downstream lubricants and industrial greases manufacturers face a daily stochastic inventory-routing decision: how to dispatch a dedicated fleet of outbound distribution trucks from an Egyptian blending and packaging plant (where imported US base oils and additives are blended into PCMO, HDDO, industrial oils, and food-grade/industrial greases) to replenish regional distributor depots before dealers run out of stock, without exceeding distributor warehouse receiving caps or wasting round-trip freight costs.
+
+This project delivers a complete, deterministic, containerized Reinforcement Learning (RL) dispatch advisor (\texttt{dsai402-tank-fleet-rl}) built for the \textbf{DSAI 402 Engineer Track} and reviewed with domain mentor \textbf{Amr Shalaby} (Co-Founder, Rihnoil Egypt) against real-world Egyptian lubricants distribution operations:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Operational Network:} $N = 3$ regional distributor hubs---Distributor 1 (PCMO/Automotive, 40\,km, 120\,kL cap, 15\,kL/day), Distributor 2 (Heavy-Duty/Fleet, 90\,km, 90\,kL cap, 11\,kL/day), and Distributor 3 (Industrial \& Grease, 150\,km, 70\,kL cap, 8\,kL/day)---served by $T = 2$ outbound distribution trucks ($80$\,kL and $50$\,kL bulk/palletized) over a $H = 30$-day horizon.
+  \item \textbf{Core Result (100 Held-Out Test Months):} Our receiving-cap-interlocked Proximal Policy Optimization (PPO) agent achieves a pooled 3-seed mean score of \textbf{57.00} (\textbf{98.31\%} dealer order fulfilment, \textbf{3.55\%} stockout depot-days, \textbf{0.00\,kL} rejected), outperforming both the uncalibrated 50\% reorder rule (46.99 score, 97.11\% fulfilment) and the validation-calibrated 90\% reorder rule (46.61 score, 97.08\% fulfilment). The production checkpoint (seed 0, chosen strictly on validation seeds) delivers \textbf{+9.70 reward (+20.8\%)}, \textbf{+1.14\,pp fulfilment}, and \textbf{$-$0.64 stockout events/month} over the calibrated 90\% rule at nearly identical freight spend (+0.11/month).
+  \item \textbf{Engineering \& Deployment Readiness:} Single-core CPU inference takes \textbf{0.247\,ms/decision} (\textbf{4,042 decisions/sec}) from a \textbf{496.8\,KB} model artifact. The Docker image runs the full evaluation suite with zero runtime training in \textbf{19.5\,s} and reproduces the exact same SHA-256 test-reward fingerprint (\texttt{02c0166361ab0d95}) across both Windows and Linux.
+\end{itemize}
+
+% ==============================================================================
+% 2. WHY REINFORCEMENT LEARNING IS THE BEST SOLUTION
+% ==============================================================================
+\section{Why Reinforcement Learning Is the Best Solution for This Problem}
+
+Lubricants and industrial greases replenishment with stochastic dealer off-take and Markovian highway freight congestion is a finite-horizon, stochastic, multi-resource sequential decision problem with delayed consequences. Choosing the right paradigm requires contrasting RL against classical operations research and heuristic methods:
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Candidate Solution Paradigms for Outbound Lubricants Fleet Dispatch}
+\label{tab:paradigms}
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Method} & \textbf{Strengths} & \textbf{Why Inferior / Insufficient Here} \\
+\midrule
+\textbf{Reorder-Point $(s,S)$ Rules} & Simple, zero training, interpretable to dispatchers. & Myopic: ignores corridor congestion state, multi-day round-trip lockups (2--6 days), and seasonal demand waves; dispatches reactively rather than pre-positioning stock before congestion. \\
+\textbf{Exact Dynamic Programming} & Globally optimal on small discrete MDPs. & Curse of dimensionality: 16 continuous state dimensions (tank levels, EMAs, inbound pipelines, busy clocks) make tabular state discretization intractable. \\
+\textbf{Deterministic MILP / MPC} & Handles hard constraints natively; strong under known demand. & Requires accurate multi-day demand/traffic forecasts and re-solving a mixed-integer program daily; stochastic MILP (scenario trees) scales exponentially over 30 days and incurs orders-of-magnitude higher solve latency than 0.25\,ms. \\
+\textbf{Safety-Interlocked PPO (Chosen)} & Learns proactive, congestion-aware, multi-day dispatch policies directly from stochastic rollouts; sub-millisecond CPU inference; hard warehouse receiving-cap safety guaranteed by environment interlock. & Requires offline training ($\sim$6\,min CPU) and retraining if distributor network geometry changes (\textit{explicitly documented and audited in Section~\ref{sec:stress}}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Why PPO Over Other Reinforcement Learning Algorithms}
+Within RL, the action space is \texttt{MultiDiscrete([4, 4, 4, 4])} (256 joint target/compartment combinations per day across $T=2$ tankers) and transitions are noisy due to $\pm 25\%$ daily demand variance and stochastic 2--6 day transit delays:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{PPO vs.\ DQN:} Standard DQN requires flattening the factored action space into $4^4 = 256$ independent Q-outputs (scaling exponentially as $((N+1)|\text{FRACS}|)^T$ when adding trucks or stations). PPO natively supports \texttt{MultiDiscrete} via factored categorical heads, requiring only $4 + 4 + 4 + 4 = 16$ output logits.
+  \item \textbf{PPO vs.\ SAC / TD3:} SAC and TD3 are designed for continuous action spaces; adapting them to discrete station indices and fixed tanker compartment fractions ($25\%, 50\%, 75\%, 100\%$) requires rounding relaxations that degrade precision.
+  \item \textbf{PPO vs.\ A2C / REINFORCE:} Pure policy-gradient methods without trust-region clipping suffer high gradient variance under sparse, high-magnitude stockout ($-3.0$) and late-delivery ($-1.0$) penalties. PPO's clipped surrogate objective ($\epsilon = 0.2$) combined with Generalized Advantage Estimation ($\lambda = 0.95$) and reward normalization (\texttt{VecNormalize}) yields stable convergence across all three training seeds ($57.00 \pm 0.98$).
+  \item \textbf{PPO + Warehouse Receiving-Cap Interlock vs.\ Penalty-Only RL:} Relying solely on reward penalties leaves a non-zero load-rejection rate (0.35 rejected loads / 1.44\,kL per month in our ablation). Placing a deterministic physical receiving-cap interlock in \texttt{TankFleetEnv} mirrors real plant dispatch-bay controls, guaranteeing \textbf{0.00\,kL rejected} by construction.
+\end{itemize}
+
+% ==============================================================================
+% 3. MDP FORMULATION & ENVIRONMENT DESIGN
+% ==============================================================================
+\section{Mathematical MDP Formulation (\texttt{TankFleetEnv})}
+
+The environment is implemented in \texttt{src/env.py} as a compliant Gymnasium MDP verified via \texttt{stable\_baselines3.common.env\_checker.check\_env}.
+
+\subsection{State and Action Spaces}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Observation Space} ($\mathcal{S} \subset [0,1]^{16}$, \texttt{float32}, clipped to $[0,1]$):
+  \[
+    s_t = \Big[\underbrace{\frac{L_t}{C}}_{N=3},\; \underbrace{\frac{4\,\text{EMA}_t}{C}}_{N=3},\; \underbrace{\frac{I_t}{C}}_{N=3},\; \underbrace{\frac{L_t + I_t}{10\,\max(\text{EMA}_t, 10^{-6})}}_{N=3},\; \underbrace{\frac{b_t}{b_{\max}}}_{T=2},\; \underbrace{c_t}_{1},\; \underbrace{\frac{t}{H}}_{1}\Big]
+  \]
+  where $L_t$ is current distributor warehouse stock (kL), $C$ is receiving cap, $\text{EMA}_t$ is the exponential moving average dealer off-take forecast, $I_t$ is stock currently in transit to each distributor, $b_t$ is remaining round-trip busy days per outbound truck ($b_{\max} = 6$ in nominal), $c_t \in \{0, 1\}$ is freight corridor congestion, and $t/H$ is horizon progress.
+  \item \textbf{Action Space} ($\mathcal{A} = \text{MultiDiscrete}([N+1, |\text{FRACS}|] \times T) = [4, 4, 4, 4]$): for each outbound truck $k \in \{0, 1\}$, \texttt{target} $\in \{0\text{ (hold at plant)}, 1, 2, 3\}$ and \texttt{qty\_idx} $\in \{0, 1, 2, 3\}$ indexing bulk/palletized load fractions $\text{FRACS} = [0.25, 0.50, 0.75, 1.00]$.
+\end{itemize}
+
+\subsection{Strict 5-Stage Causal Step Mechanics}
+Each operational day $t \to t+1$ executes in strict causal order:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Outbound Dispatch \& Warehouse Receiving-Cap Interlock:} Idle trucks ($b_k = 0$) with $\text{target} > 0$ dispatch to regional distributor $i = \text{target} - 1$. Under \texttt{mask\_overflow=True}, free receiving space $\text{room}_i = C_i - L_i - I_i$ is computed sequentially (so two trucks targeting the same distributor on the same day cannot double-book warehouse space). The requested fraction is capped to the largest $f \le \text{qty\_idx}$ satisfying $\text{FRACS}[f]\cdot \text{payload}_k \le \text{room}_i + 10^{-9}$, or cancelled if none fits. One-way transit is $\text{ow} = \max(1, \lceil d_i \cdot m(c_t) / v \rceil)$ with $m \in \{1.0, 1.8\}$ and $v = 120$\,km/day; the truck is locked for $b_k = 2\,\text{ow}$ days, enqueued with $\text{eta} = \text{ow}$, and charged $\text{trip\_cost} = 0.004 \cdot 2 d_i m(c_t) + 0.3$.
+  \item \textbf{Stochastic Off-Take (Action-Independent RNG):} Daily station demand is drawn from \texttt{self.np\_random} independently of actions:
+  \[
+    \text{season}_t = 1 + 0.2\sin\!\left(\frac{2\pi t}{7} + \phi\right), \qquad d_t = \max\!\big(0,\; \mathcal{N}(\mu \odot \text{season}_t,\, 0.25\mu)\big).
+  \]
+  Served volume is $\min(d_t, L_t)$, unmet volume is $d_t - \text{served}$, $L_t \leftarrow L_t - \text{served}$, $\text{stocked\_out} = (\text{unmet} > 10^{-6})$, and $\text{EMA} \leftarrow 0.8\,\text{EMA} + 0.2\,d_t$.
+  \item \textbf{Tanker Arrivals \& Unloading Priority:} All in-transit shipments decrement $\text{eta} \leftarrow \text{eta} - 1$. Arrivals ($\text{eta} \le 0$) are sorted ascending by current $L_i$ so the most critical tank unloads first. Accepted volume is $\min(q, C_i - L_i)$; any excess is logged as overflow (\texttt{ov\_units}, \texttt{ov\_inc}); arriving at a station that ran dry earlier that day increments \texttt{late}.
+  \item \textbf{Traffic Markov Chain \& Clocks:} Road congestion transitions via $P(0 \to 1) = 0.20$ and $P(1 \to 0) = 0.35$ using \texttt{self.np\_random.random()}, busy timers decrement $b_k \leftarrow \max(0, b_k - 1)$, and $t \leftarrow t + 1$.
+  \item \textbf{Operational Reward Function:}
+  \[
+    R_t = 0.10\sum \text{served} - 0.40\sum \text{unmet} - 3.0\sum \mathbb{I}[\text{stocked\_out}] - \text{trip\_cost} - 0.60\,\text{ov\_units} - 4.0\,\text{ov\_inc} - 1.0\,\text{late}.
+  \]
+\end{enumerate}
+
+% ==============================================================================
+% 4. ARCHITECTURE, MODELS & DATA HYGIENE
+% ==============================================================================
+\section{System Architecture, Models Chosen \& Seed Governance}
+
+\subsection{Models Benchmarked}
+Four dispatch policies share a unified interface (\texttt{src/policies.py}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{\texttt{RandomPolicy}:} Uniformly random target/fraction orders seeded per episode (lower bound).
+  \item \textbf{\texttt{ReorderPointPolicy(0.50)} (Industry Rule):} Dispatches idle trucks to stations with inventory position $(L_i + I_i)/C_i < 0.50$ (most critical first), assigning the idle tanker delivering the largest feasible whole-compartment load (tie-breaking toward the smaller truck to preserve the 80\,kL tanker).
+  \item \textbf{\texttt{ReorderPointPolicy(best\_thr)} (Calibrated Rule):} Threshold $\text{thr} \in \{0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90\}$ selected exclusively on \texttt{TUNE\_SEEDS} ($\text{best\_thr} = 0.90$).
+  \item \textbf{\texttt{PPOPolicy} (Actor-Critic MLP):} Stable-Baselines3 \texttt{PPO("MlpPolicy")} with separate two-layer Tanh actor and critic networks ($16 \to 128 \to 128 \to 16$ policy logits; $16 \to 128 \to 128 \to 1$ value scalar; 39,569 total parameters). Trained on 8 parallel \texttt{DummyVecEnv} workers wrapped with \texttt{Monitor} and \texttt{VecNormalize(norm\_obs=False, norm\_reward=True, gamma=0.99)} for 150,000 timesteps per seed ($\text{lr} = 3\times 10^{-4}$, $n_{\text{steps}}=256$, batch size $256$, 10 epochs, $\gamma=0.99$, $\lambda=0.95$, clip $0.2$, entropy coef $0.01$). Because \texttt{norm\_obs=False}, raw $[0,1]$ observations are fed directly to deterministic greedy inference (\texttt{deterministic=True}) without requiring \texttt{VecNormalize} at deployment.
+\end{enumerate}
+
+\subsection{Zero-Leakage Seed Governance}
+Three strictly disjoint seed partitions are enforced by assertions in \texttt{src/config.py}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Training (\texttt{SEEDS = [0, 1, 2]}):} Six independent runs (3 masked + 3 unmasked, $\sim$60\,s each, 360.9\,s total on CPU).
+  \item \textbf{Validation / Calibration (\texttt{TUNE\_SEEDS = 20000..20049}, 50 episodes):} Used solely to calibrate $\text{best\_thr} = 0.90$ and select production checkpoints (\texttt{ppo\_masked\_seed0.zip} with 61.16 validation reward; \texttt{ppo\_unmasked\_seed1.zip} with 69.00).
+  \item \textbf{Held-Out Test (\texttt{TEST\_SEEDS = 10000..10099}, 100 episodes) \& Stress Subset (\texttt{ROBUST\_SEEDS = TEST\_SEEDS[:50]}):} Never touched during training, threshold tuning, or checkpoint selection.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.56\textwidth]{../artifacts/training_curves.png}\hfill
+  \includegraphics[width=0.42\textwidth]{../artifacts/calibration_threshold.png}
+  \caption{Left: PPO rolling-mean episode reward across all 6 training runs (150k steps each). Right: Reorder-point threshold calibration on 50 validation episodes (\texttt{TUNE\_SEEDS}), selecting $\text{best\_thr} = 0.90$.}
+  \label{fig:train_calib}
+\end{figure}
+
+% ==============================================================================
+% 5. EXPERIMENTAL RESULTS & VERIFICATION
+% ==============================================================================
+\section{Experimental Results \& Engineer-Track Verification}
+
+\subsection{Nominal Fleet \& Service Benchmark (100 Held-Out Test Episodes)}
+Table~\ref{tab:nominal} and Figure~\ref{fig:nominal} summarize performance on \texttt{TEST\_SEEDS} with the receiving-cap interlock enabled. Across training seeds $[0, 1, 2]$, PPO achieves \textbf{57.00 $\pm$ 0.98} (min 56.31, max 58.13), demonstrating low inter-seed variance and a +20.8\% to +22.3\% reward gain over the calibrated baseline.
+
+\begin{table}[H]
+\centering
+\caption{Nominal Benchmark on 100 Held-Out Test Episodes (\texttt{mask\_overflow=True})}
+\label{tab:nominal}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{KPI (per 30-day episode)} & \textbf{Random} & \textbf{Base (50\%)} & \textbf{Base (0.90)} & \textbf{PPO Prod (s0)} & \textbf{PPO (3-seed)} \\
+\midrule
+Total reward & $-$187.39 & 46.99 & 46.61 & \textbf{56.31} & \textbf{57.00} \\
+Reward std & 60.64 & 26.10 & 25.22 & \textbf{17.62} & \textbf{16.99} \\
+Demand fulfilment (\%) & 67.81 & 97.11 & 97.08 & \textbf{98.22} & \textbf{98.31} \\
+Stockout rate (\% tank-days) & 35.47 & 5.23 & 4.86 & \textbf{3.63} & \textbf{3.55} \\
+Stockout events / episode & 7.54 & 3.45 & 3.15 & \textbf{2.51} & \textbf{2.43} \\
+Overflow incidents / episode & 0.00 & 0.00 & 0.00 & \textbf{0.00} & \textbf{0.00} \\
+Overflow volume (kL / ep) & 0.00 & 0.00 & 0.00 & \textbf{0.00} & \textbf{0.00} \\
+Transport cost / episode & 21.70 & 23.12 & 24.68 & 24.79 & 24.86 \\
+Late deliveries / episode & 7.26 & 3.40 & 3.11 & \textbf{2.50} & \textbf{2.41} \\
+Trips / episode & 17.96 & 19.05 & 20.21 & 20.95 & 20.84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/benchmark_nominal.png}
+  \caption{Nominal benchmark KPIs across 100 held-out test episodes (\texttt{TEST\_SEEDS}).}
+  \label{fig:nominal}
+\end{figure}
+
+\subsection{Zero-Shot Stress Tests \& Generalization Limits}
+\label{sec:stress}
+Without retraining PPO or recalibrating $\text{best\_thr}$, we evaluate 50 episodes per regime on \texttt{ROBUST\_SEEDS} (Table~\ref{tab:stress}, Figure~\ref{fig:stress}). Analytical required fleet utilization is computed as $\text{Util}_{\text{req}} = \frac{1}{T}\mathbb{E}\!\left[\sum_i \mu_i \cdot 2\,\text{ow}_i(c) / \bar{p}\right]$ ($\bar{p} = 65$\,kL).
+
+\begin{table}[H]
+\centering
+\caption{Zero-Shot Stress Tests (50 Episodes per Regime, No Retraining)}
+\label{tab:stress}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Regime} & \textbf{Req.\ Util.} & \textbf{Base (0.90) Rew / Fulf} & \textbf{PPO Rew / Fulf} & \textbf{$\Delta$ Reward} & \textbf{$\Delta$ Fulf.} \\
+\midrule
+Nominal & 75.2\% & 47.84 / 97.12\% & \textbf{57.71 / 98.27\%} & +9.86 & +1.15\,pp \\
+Demand +20\% & 90.3\% & 6.00 / 91.70\% & \textbf{30.57 / 94.25\%} & +24.58 & +2.55\,pp \\
+Heavy congestion & 87.1\% & 15.99 / 94.19\% & \textbf{32.67 / 96.17\%} & +16.68 & +1.98\,pp \\
+Demand +20\% \& congestion & \textbf{104.5\%} & $-$60.59 / 84.98\% & \textbf{$-$21.42 / 89.51\%} & +39.16 & +4.53\,pp \\
+New layout & 66.3\% & \textbf{57.92 / 99.05\%} & 35.13 / 96.43\% & $-$22.79 & $-$2.62\,pp \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../results/robustness_stress_tests.png}
+  \caption{Zero-shot stress-test comparison across 5 operating regimes (50 episodes each).}
+  \label{fig:stress}
+\end{figure}
+
+PPO's advantage widens substantially under demand surges (+24.58) and compounded peak stress (+39.16). Conversely, on \textbf{New layout}, PPO underperforms the rule ($-$22.79) because it has specialized to nominal station distances and tank capacities; reconfiguring the physical network requires retraining ($\sim$6\,min CPU via \texttt{train.py}) before deployment.
+
+\subsection{Safety Guardrail Verification (\texttt{mask\_overflow} Ablation)}
+Table~\ref{tab:safety} and Figure~\ref{fig:safety} prove why physical warehouse receiving-cap interlocks are mandatory. Penalty-only PPO achieves 66.22 reward by gambling on in-transit off-take, but causes \textbf{0.35 rejected loads / 1.44\,kL rejected per month}. Enabling the interlock guarantees \textbf{0.00 rejected loads} while still outperforming the calibrated industry rule by +1.14\,pp fulfilment. Critically, removing the interlock from the interlock-trained policy triggers \textbf{16.59 rejected loads / 330.17\,kL per month}, proving the interlock is load-bearing and must never be bypassed.
+
+\begin{table}[H]
+\centering
+\caption{Safety Interlock Verification on 100 Held-Out Test Episodes}
+\label{tab:safety}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Configuration} & \textbf{Reward} & \textbf{Fulfilment \%} & \textbf{Spills / ep} & \textbf{Spilled kL / ep} \\
+\midrule
+PPO + interlock ON (production, seed 0) & 56.31 & 98.22 & \textbf{0.00} & \textbf{0.00} \\
+PPO penalty-only, interlock OFF (seed 1) & 66.22 & 99.11 & 0.35 & 1.44 \\
+Diagnostic: interlock-trained PPO, interlock removed & $-$187.37 & 99.95 & 16.59 & 330.17 \\
+Baseline (tuned 0.90), interlock OFF & 46.61 & 97.08 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/safety_guardrail.png}
+  \caption{Safety guardrail verification: production PPO with interlock ON vs.\ penalty-only PPO with interlock OFF.}
+  \label{fig:safety}
+\end{figure}
+
+\subsection{30-Day Dispatch Sheet, Failure Audit \& CPU Inference Cost}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../results/dispatch_schedule_ppo_seed424242.png}
+  \caption{Production PPO 30-day inventory and 2-truck Gantt schedule on \texttt{DEMO\_SEED = 424242} (95.56\% fulfilment, 0.00\,kL spilled, 19 trips, score 32.42 vs.\ tuned baseline 5.11).}
+  \label{fig:dispatch}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Operational Plausibility (\texttt{DEMO\_SEED = 424242}):} The 80\,kL outbound truck primarily services high-volume Distributors 1--2 (PCMO/HDDO, 40--90\,km), while the 50\,kL truck covers remote Distributor 3 (Industrial \& Grease, 150\,km, 4--6 day round trips). The interlock safely caps 14 loads to fit free warehouse receiving space; \texttt{results/dispatch\_sheet\_ppo\_seed424242.csv} logs daily distributor stock (kL and \%), days of cover, corridor congestion multiplier (1.0x / 1.8x), outbound truck tickets, replenishments, stockouts, and rejected loads.
+  \item \textbf{Worst-Case Failure Audit:} In \textit{Demand +20\% \& congestion}, required fleet utilization reaches \textbf{104.5\%} (112.6\% when congested). On worst seed \texttt{10003}, both trucks are committed on 10 dry-out days and congested trips lock 52 truck-days (PPO $-$85.46 vs.\ baseline $-$60.43). In nominal worst cases (\texttt{10093}, \texttt{10050}, \texttt{10020}), 15--24/30 congested days saturate both trucks. Above 100\% required utilization, dry-outs are physically unavoidable for any dispatch algorithm; mitigation requires a third tanker, larger trailers, or off-peak deliveries.
+  \item \textbf{CPU Inference Cost (Measured inside Linux Docker Container, 1 CPU thread):} Model disk size \textbf{496.8\,KB} (39,569 params, 154.6\,KB fp32), load time \textbf{9.23\,ms}, single-decision latency \textbf{0.247\,ms} mean (\textbf{0.447\,ms} p95, \textbf{0.609\,ms} p99), throughput \textbf{4,042 decisions/sec}, full 30-day episode \textbf{11.84\,ms}, peak Python heap allocation \textbf{26.08\,KB}.
+\end{itemize}
+
+% ==============================================================================
+% 6. REPRODUCIBILITY, CONTAINERIZATION & CONCLUSION
+% ==============================================================================
+\section{Reproducibility, Containerization \& Conclusion}
+
+The system is packaged as a slim, non-root, CPU-only Docker image (\texttt{python:3.10-slim} + pinned \texttt{torch==2.5.1+cpu}, \texttt{gymnasium==1.0.0}, \texttt{stable-baselines3==2.4.1}, \texttt{numpy==1.26.4}, total image size 1.51\,GB). Running \texttt{docker run --rm xmnashaatx/dsai402-2627-tank-fleet:final} executes zero training (\texttt{.learn()} exists only in \texttt{train.py}), completes in \textbf{16--19\,s} on CPU, exits with code \textbf{0}, and reproduces the exact same test-reward SHA-256 fingerprint (\texttt{02c0166361ab0d95}) observed on Windows.
+
+\textbf{Conclusion:} Combining PPO with a hard warehouse receiving-cap interlock produces a fast, safe, reproducible outbound dispatch advisor that outperforms calibrated industry rules across nominal and peak-stress regimes while transparently exposing physical outbound fleet-capacity and network-reconfiguration boundaries to Egyptian lubricants plant management.
+
+\end{document}
