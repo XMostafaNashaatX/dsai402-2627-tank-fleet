@@ -113,8 +113,6 @@ docker run --rm xmnashaatx/dsai402-2627-tank-fleet:final
 docker run --rm -v "$(pwd)/results:/app/results" xmnashaatx/dsai402-2627-tank-fleet:final
 ```
 
-Private repository setup: on `hub.docker.com` repository `xmnashaatx/dsai402-2627-tank-fleet` is
-**Private**; add the three course instructors under *Settings → Collaborators*.
 
 ## 5. Verified Results (Identical Across Windows & Linux Docker, SHA-256 `02c0166361ab0d95`)
 
